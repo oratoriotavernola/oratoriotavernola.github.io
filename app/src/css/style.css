@@ -79,12 +79,11 @@ button {
 	background: white;
 }
 .hand {
-	display: inline-block;
-	width: auto;
-	max-width: none;
-	height: 1.4em;
-	margin: -0.22em -0.21em -0.18em -0.04em;
-	vertical-align: -0.17em;
+	color: var(--violet);
+	font-family: "Shantell Sans", cursive;
+	font-style: italic;
+	font-weight: 400;
+	letter-spacing: normal;
 }
 .button {
 	display: inline-flex;
