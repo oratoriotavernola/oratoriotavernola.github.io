@@ -1,4 +1,4 @@
-| <img src="docs/theme/logo.svg" width="128"> |
+| <img src="docs/theme/oratoriotavernola.svg" width="128"> |
 | - |
 
 # Sito web: `oratoriotavernola.it`

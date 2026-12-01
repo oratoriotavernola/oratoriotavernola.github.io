@@ -26,23 +26,10 @@ CYAN="\033[36m"
 # Methods
 # =========================
 
-start() {
+build() {
 
     # Operations
-    printer -start "Starting the app..."
-    cd app || exit 1
-    npm run start
-    STATUS=$?
-    cd - >/dev/null || exit 1
-
-    # Handler
-    handler $STATUS
-}
-
-setup() {
-
-    # Operations
-    printer -setup "Setting up the app..."
+    printer -setup "Building the app..."
     cd app || exit 1
     npm install
     npm run start
@@ -147,11 +134,8 @@ handler() {
 }
 
 case $1 in
-    start)
-        start
-        ;;
-    setup)
-        setup
+    build)
+        build
         ;;
     deploy)
         deploy

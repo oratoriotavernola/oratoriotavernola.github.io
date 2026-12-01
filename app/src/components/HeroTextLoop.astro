@@ -1,0 +1,132 @@
+---
+const label = "ORATORIO DI TAVERNOLA";
+const logo = "assets/vectors/oratorio-logo.svg";
+---
+
+<div class="hero-text-loop" aria-hidden="true">
+	<div class="hero-text-loop__static">
+		<img src={logo} width="36" height="18" alt="" />
+		<span>{label}</span>
+	</div>
+	<svg class="hero-text-loop__wave" viewBox="0 0 1200 160" aria-hidden="true">
+		<path id="hero-text-loop-path" d="M-480 80 Q-360 10 -240 80 T0 80 240 80 480 80 720 80 960 80 1200 80 1440 80 1680 80" />
+		{Array.from({ length: 7 }, (_, index) => (
+			<g>
+				<text><textPath href="#hero-text-loop-path" startOffset={index * 410} textLength="340" lengthAdjust="spacingAndGlyphs">{label}</textPath></text>
+				<image href={logo} x="-18" y="-9" width="36" height="18" visibility="hidden" />
+			</g>
+		))}
+	</svg>
+</div>
+
+<script>
+	import { gsap } from 'gsap';
+
+	gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+		const wave = document.querySelector<SVGSVGElement>('.hero-text-loop__wave')!;
+		const path = wave.querySelector('path')!;
+		const length = path.getTotalLength();
+		const units = [...wave.querySelectorAll('g')].map((group) => ({
+			text: group.querySelector('textPath')!,
+			logo: group.querySelector('image')!,
+		}));
+		const position = { offset: 0 };
+
+		function render() {
+			units.forEach(({ text, logo }, index) => {
+				const offset = index * 410 - position.offset;
+				text.setAttribute('startOffset', String(offset));
+				const distance = offset + 375;
+				const visible = distance >= 0 && distance < length - 1;
+				logo.setAttribute('visibility', visible ? 'visible' : 'hidden');
+				if (!visible) return;
+
+				const point = path.getPointAtLength(distance);
+				const next = path.getPointAtLength(distance + 1);
+				const angle = Math.atan2(next.y - point.y, next.x - point.x) * 180 / Math.PI;
+				logo.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle})`);
+			});
+		}
+
+		render();
+		const tween = gsap.to(position, {
+			offset: 410,
+			duration: 8,
+			ease: 'none',
+			repeat: -1,
+			paused: true,
+			onUpdate: render,
+		});
+		let visible = false;
+		function updatePlayback() {
+			tween.paused(!visible || document.hidden);
+		}
+
+		const observer = new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			updatePlayback();
+		});
+		observer.observe(wave);
+		document.addEventListener('visibilitychange', updatePlayback);
+		return () => {
+			observer.disconnect();
+			document.removeEventListener('visibilitychange', updatePlayback);
+		};
+	});
+</script>
+
+<style>
+	.hero-text-loop {
+		width: 100%;
+		min-width: 0;
+		max-width: 1440px;
+		margin: 0 auto;
+		overflow: clip;
+		color: white;
+	}
+
+	.hero-text-loop__static {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		width: fit-content;
+		margin: 16px auto;
+		padding: 10px 16px;
+		border-radius: 12px;
+		background: var(--violet);
+		font-size: clamp(12px, 3.4vw, 16px);
+		font-weight: 700;
+	}
+
+	.hero-text-loop__wave {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.hero-text-loop__static {
+			display: none;
+		}
+
+		.hero-text-loop__wave {
+			display: block;
+			position: relative;
+			left: 50%;
+			width: max(100%, 680px);
+			transform: translateX(-50%);
+		}
+
+		path {
+			fill: none;
+			stroke: var(--violet);
+			stroke-width: 48px;
+		}
+
+		text {
+			fill: currentColor;
+			font-size: 24px;
+			font-weight: 700;
+			dominant-baseline: central;
+		}
+	}
+</style>

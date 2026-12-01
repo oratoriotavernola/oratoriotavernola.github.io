@@ -22,7 +22,6 @@
 .middle-heading h2,
 .membership h2 {
 	font-size: clamp(32px, 4.4vw, 48px);
-	font-weight: 700;
 	letter-spacing: -0.02em;
 	line-height: 1.2;
 }
@@ -36,7 +35,6 @@
 	line-height: 1.45;
 }
 
-.activity-gallery__grid,
 .projects__grid {
 	display: grid;
 	gap: var(--middle-gap);
@@ -44,41 +42,85 @@
 	margin-inline: auto;
 }
 
-.activity-gallery__grid {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	margin-top: var(--middle-gutter);
+.activity-gallery__tablet {
+	--tablet-bezel: clamp(9px, 1.65vw, 22px);
+	--tablet-radius: clamp(20px, 3vw, 36px);
+	position: relative;
+	max-width: 1080px;
+	margin: var(--middle-gutter) auto 0;
+	padding: var(--tablet-bezel);
+	border: 1px solid #535459;
+	border-radius: var(--tablet-radius);
+	background: #18191c;
+	box-shadow:
+		inset 0 0 0 1px #34353a,
+		0 16px 36px rgb(22 24 32 / 14%);
 }
 
-.activity-gallery__column {
-	display: flex;
-	flex-direction: column;
-	gap: var(--middle-gap);
+.activity-gallery__tablet::before {
+	content: "";
+	position: absolute;
+	top: calc(var(--tablet-bezel) / 2);
+	left: 50%;
+	width: clamp(3px, 0.6vw, 7px);
+	aspect-ratio: 1;
+	border: 1px solid #444750;
+	border-radius: 50%;
+	background: #111521;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+
+.activity-gallery__dome {
+	container-type: inline-size;
+	overflow: clip;
+	border-radius: calc(var(--tablet-radius) - var(--tablet-bezel));
+	background: radial-gradient(ellipse at center, white, #eeedf4);
+	perspective: 1500px;
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+	cursor: grab;
+}
+
+.activity-gallery__dome:focus-visible {
+	outline-offset: -4px;
+}
+
+.activity-gallery__dome[data-dragging],
+.activity-gallery__dome[data-dragging] .gallery-photo {
+	cursor: grabbing;
+}
+
+.activity-gallery__sphere {
+	--dome-radius: 60cqw;
+	position: relative;
+	height: max(220px, 60cqw);
+	transform-style: preserve-3d;
+	transform: translateZ(calc(-1 * var(--dome-radius)))
+		rotateX(var(--dome-tilt, 0deg)) rotateY(var(--dome-turn, 0deg));
 }
 
 .gallery-photo {
 	display: block;
-	overflow: hidden;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: calc(32cqw * cos(var(--dome-pitch)));
+	height: 22cqw;
+	backface-visibility: hidden;
 	border-radius: 16px;
+	background: #dad8e1;
 	cursor: zoom-in;
+	transform: translate(-50%, -50%)
+		rotateY(var(--dome-yaw)) rotateX(calc(-1 * var(--dome-pitch)))
+		translateZ(var(--dome-radius));
 }
 
 .gallery-photo img {
 	width: 100%;
 	height: 100%;
+	border-radius: inherit;
 	object-fit: cover;
-}
-
-.gallery-photo--411 {
-	aspect-ratio: 362.667 / 411;
-}
-.gallery-photo--360 {
-	aspect-ratio: 362.667 / 360;
-}
-.gallery-photo--251 {
-	aspect-ratio: 362.667 / 251;
-}
-.gallery-photo--300 {
-	aspect-ratio: 362.667 / 300;
 }
 
 .gallery-lightbox {
@@ -109,8 +151,8 @@
 	width: auto;
 	height: auto;
 	max-width: 80vw;
-	max-height: 80vh;
-	max-height: 80dvh;
+	max-height: min(80vh, calc(100vh - 144px));
+	max-height: min(80dvh, calc(100dvh - 144px));
 	object-fit: contain;
 }
 
@@ -129,12 +171,44 @@
 	cursor: pointer;
 }
 
-.gallery-lightbox__close:focus-visible {
+.gallery-lightbox button:focus-visible {
 	outline: 2px solid white;
 }
 
+.gallery-lightbox__navigation {
+	position: absolute;
+	inset: auto 0 max(12px, env(safe-area-inset-bottom));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	pointer-events: none;
+}
+
+.gallery-lightbox__navigation button {
+	width: 48px;
+	height: 48px;
+	border: 1px solid rgb(255 255 255 / 55%);
+	border-radius: 50%;
+	background: #252525;
+	color: white;
+	font: inherit;
+	font-size: 24px;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.gallery-lightbox__navigation button:hover {
+	background: #444;
+}
+
+.gallery-lightbox__status {
+	min-width: 7ch;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-	.gallery-lightbox[open],
 	.gallery-lightbox[open]::backdrop {
 		animation: gallery-appear 0.3s ease-out;
 	}
@@ -271,20 +345,46 @@
 }
 
 .membership {
-	--membership-image: url("/assets/images/c9f3e027d2f4e98bbbc6c981bc3363461a8f68f2-1920.webp");
+	--membership-join-color: #46b5ff;
+	--membership-association-color: #ff7142;
+	--membership-image: url("https://cdn.imgipsum.com/one/1600/800/webp/landscapes/8");
+	position: relative;
+	isolation: isolate;
 	display: grid;
 	justify-items: center;
 	gap: 48px;
 	padding: clamp(80px, 10vw, 128px) 20px;
-	background:
-		linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 20%)),
-		var(--membership-image) center / cover;
+	background: black;
 	color: white;
 	text-align: center;
 }
 
+.membership::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--membership-image) center / cover;
+	filter: grayscale(1);
+	opacity: 0.5;
+}
+
+.membership__heading {
+	display: grid;
+	justify-items: center;
+	gap: 32px;
+}
+
 .membership h2 {
 	line-height: 1.1;
+}
+
+.membership__join {
+	color: var(--membership-join-color);
+}
+
+.membership__association {
+	color: var(--membership-association-color);
 }
 
 .membership__actions {
@@ -292,6 +392,10 @@
 	justify-content: center;
 	flex-wrap: wrap;
 	gap: 16px;
+}
+
+.membership__contact {
+	background: var(--membership-join-color);
 }
 
 .projects {
@@ -305,6 +409,9 @@
 }
 
 .project-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto minmax(0, 1fr);
 	min-width: 0;
 	overflow: hidden;
 	border-radius: 16px;
@@ -323,7 +430,6 @@
 .project-card__copy h3 {
 	margin: 0 0 8px;
 	font-size: 24px;
-	font-weight: 600;
 	letter-spacing: -0.02em;
 	line-height: 1.2;
 }
@@ -334,29 +440,11 @@
 
 .project-card img {
 	width: 100%;
+	height: 100%;
 	object-fit: cover;
 }
 
-.project-card--butterfly img {
-	aspect-ratio: 560 / 359;
-}
-.project-card--mountains img {
-	aspect-ratio: 560 / 192.5;
-}
-.project-card--flower img {
-	aspect-ratio: 560 / 570;
-}
-
 @media (max-width: 700px) {
-	.activity-gallery__grid {
-		gap: 12px;
-		margin-top: 32px;
-	}
-
-	.activity-gallery__column {
-		gap: 12px;
-	}
-
 	.gallery-photo {
 		border-radius: 10px;
 	}
@@ -396,7 +484,7 @@
 	}
 
 	.membership {
-		--membership-image: url("/assets/images/c9f3e027d2f4e98bbbc6c981bc3363461a8f68f2-960.webp");
+		--membership-image: url("https://cdn.imgipsum.com/one/800/800/webp/landscapes/8");
 		gap: 32px;
 	}
 
@@ -415,8 +503,19 @@
 		padding: 24px;
 	}
 
+	.project-card {
+		grid-template-rows: auto auto;
+	}
+
+	.project-card img {
+		height: auto;
+	}
+
 	.project-card--butterfly img {
 		aspect-ratio: 2.5;
+	}
+	.project-card--mountains img {
+		aspect-ratio: 560 / 192.5;
 	}
 	.project-card--flower img {
 		aspect-ratio: 1.5;

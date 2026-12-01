@@ -1,0 +1,105 @@
+---
+const { images } = Astro.props;
+const initialIndex = Math.floor(images.length / 2);
+---
+
+<div class="feature-row__photo feature-gallery" data-feature-gallery role="group" aria-label="Galleria fotografica">
+	{images.map((id: number, index: number) => (
+		<button type="button" aria-label={`Foto di architettura ${index + 1}`} aria-pressed={index === initialIndex ? "true" : "false"}>
+			<img src={`https://cdn.imgipsum.com/one/400/400/webp/architecture/${id}`} alt="" loading="lazy" decoding="async" />
+		</button>
+	))}
+</div>
+
+<script>
+	import { gsap } from 'gsap';
+
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll('[data-feature-gallery]').forEach((gallery) => {
+		const panels = [...gallery.querySelectorAll('button')];
+		let active = gallery.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')!;
+		panels.forEach((panel) => {
+			function select() {
+				if (panel === active) return;
+				const changes = [active, panel].map((target) => {
+					const image = target.querySelector('img')!;
+					return { target, image, grow: gsap.getProperty(target, 'flexGrow'), scale: gsap.getProperty(image, 'scale') };
+				});
+				active.setAttribute('aria-pressed', 'false');
+				panel.setAttribute('aria-pressed', 'true');
+				active = panel;
+
+				for (const { target, image, grow, scale } of changes) {
+					gsap.killTweensOf([target, image]);
+					if (reducedMotion.matches) {
+						gsap.set(target, { clearProps: 'flexGrow' });
+						gsap.set(image, { clearProps: 'transform' });
+						continue;
+					}
+
+					const expanded = target === active;
+					gsap.fromTo(target, { flexGrow: grow }, {
+						flexGrow: expanded ? 5 : 1,
+						duration: 0.48,
+						ease: 'power3.out',
+						clearProps: 'flexGrow',
+					});
+					gsap.fromTo(image, { scale }, {
+						scale: expanded ? 1 : 1.09,
+						duration: 0.48,
+						ease: 'power3.out',
+						clearProps: 'transform',
+					});
+				}
+			}
+
+			panel.addEventListener('focus', select);
+			panel.addEventListener('click', select);
+			panel.addEventListener('pointerenter', (event) => {
+				if (event.pointerType === 'mouse') select();
+			});
+		});
+	});
+</script>
+
+<style>
+	.feature-gallery {
+		display: flex;
+		gap: 8px;
+	}
+
+	button {
+		position: relative;
+		flex: 1 1 0;
+		min-width: 44px;
+		overflow: hidden;
+		padding: 0;
+		border: 0;
+		border-radius: 12px;
+		background: #eeedf3;
+		cursor: pointer;
+	}
+
+	button[aria-pressed="true"] {
+		flex-grow: 5;
+	}
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transform: scale(1.09);
+	}
+
+	button[aria-pressed="true"] img {
+		transform: scale(1);
+	}
+
+	button:focus-visible {
+		z-index: 1;
+	}
+
+</style>

@@ -1,0 +1,130 @@
+---
+const { name } = Astro.props;
+
+const items = [
+	["Lorem ipsum dolor sit amet", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."],
+	["Consectetur adipiscing elit", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."],
+	["Sed do eiusmod tempor", "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."],
+	["Ut enim ad minim veniam", "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."],
+	["Donec vitae sapien", "Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo, sed fringilla mauris sit amet nibh."],
+];
+---
+
+<div class="feature-accordion" lang="la">
+	{items.map(([title, copy], index) => (
+		<details name={name} open={index === 0}>
+			<summary>{title}<span aria-hidden="true"></span></summary>
+			<div class="feature-accordion__body"><p>{copy}</p></div>
+		</details>
+	))}
+</div>
+
+<script>
+	import { gsap } from 'gsap';
+
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll('.feature-accordion').forEach((accordion) => {
+		const items = [...accordion.querySelectorAll('details')].map((details) => ({
+			details,
+			summary: details.querySelector('summary')!,
+			body: details.querySelector<HTMLElement>('.feature-accordion__body')!,
+		}));
+		let selected = items.find(({ details }) => details.open);
+
+		function setOpen({ details, body }: (typeof items)[number], open: boolean) {
+			gsap.killTweensOf(body);
+			const start = details.open ? body.getBoundingClientRect().height : 0;
+			details.open = true;
+
+			if (reducedMotion.matches) {
+				details.open = open;
+				gsap.set(body, { clearProps: 'height,overflow' });
+				return;
+			}
+
+			gsap.fromTo(body, { height: start, overflow: 'hidden' }, {
+				height: open ? body.scrollHeight : 0,
+				duration: 0.38,
+				ease: 'power2.inOut',
+				onComplete: () => {
+					details.open = open;
+					gsap.set(body, { clearProps: 'height,overflow' });
+				},
+			});
+		}
+
+		items.forEach((item) => {
+			item.details.removeAttribute('name');
+			item.summary.addEventListener('click', (event) => {
+				event.preventDefault();
+				const previous = selected;
+				selected = item === previous ? undefined : item;
+				if (previous) setOpen(previous, false);
+				if (selected) setOpen(selected, true);
+			});
+		});
+	});
+</script>
+
+<style>
+	.feature-accordion {
+		align-self: stretch;
+		border: 1px solid #dedde5;
+		border-radius: 16px;
+	}
+
+	details + details {
+		border-top: 1px solid #dedde5;
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 48px;
+		padding: 12px 16px;
+		border-radius: 12px;
+		font-weight: 600;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:hover,
+	details[open] summary {
+		color: var(--violet);
+	}
+
+	summary span {
+		position: relative;
+		flex: 0 0 14px;
+		height: 14px;
+	}
+
+	summary span::before,
+	summary span::after {
+		content: "";
+		position: absolute;
+		inset: 6px 0;
+		border-radius: 2px;
+		background: currentColor;
+	}
+
+	summary span::after {
+		rotate: 90deg;
+	}
+
+	details[open] summary span::after {
+		visibility: hidden;
+	}
+
+	p {
+		padding: 0 16px 16px;
+		color: var(--muted);
+	}
+</style>
