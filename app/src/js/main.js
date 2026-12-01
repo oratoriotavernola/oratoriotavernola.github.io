@@ -11,20 +11,52 @@ const menuToggle = document.querySelector('.site-header__toggle');
 const mobileLayout = window.matchMedia('(max-width: 700px)');
 
 if (typeof mobileMenu.showModal === 'function') {
+    const wipe = mobileMenu.querySelector('.mobile-menu__wipe');
+    const panel = mobileMenu.querySelector('.mobile-menu__panel');
+    const menuLinks = mobileMenu.querySelectorAll('.mobile-menu__links a');
+    let menuAnimation;
+
+    function closeMenu() {
+        menuAnimation?.kill();
+        menuAnimation = undefined;
+        gsap.set([wipe, panel, ...menuLinks], { clearProps: 'transform,opacity' });
+        mobileMenu.close();
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    function dismissMenu() {
+        if (reducedMotion.matches || !menuAnimation?.progress()) {
+            closeMenu();
+            return;
+        }
+        menuAnimation.timeScale(1.7).reverse();
+    }
+
     menuToggle.closest('.site-header').classList.add('site-header--enhanced');
     menuToggle.addEventListener('click', () => {
         mobileMenu.showModal();
         menuToggle.setAttribute('aria-expanded', 'true');
+        if (reducedMotion.matches) return;
+
+        menuAnimation = gsap.timeline({
+            defaults: { ease: 'power3.out' },
+            onReverseComplete: closeMenu
+        });
+        menuAnimation
+            .from(wipe, { xPercent: 100, duration: 0.38 }, 0)
+            .from(panel, { xPercent: 100, duration: 0.48 }, 0.08)
+            .from(menuLinks, { y: 18, opacity: 0, duration: 0.3, stagger: 0.055 }, 0.27);
     });
-    mobileMenu.querySelector('.mobile-menu__close').addEventListener('click', () => mobileMenu.close());
-    mobileMenu.addEventListener('close', () => {
-        if (!mobileMenu.open) menuToggle.setAttribute('aria-expanded', 'false');
+    mobileMenu.querySelector('.mobile-menu__close').addEventListener('click', dismissMenu);
+    mobileMenu.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        dismissMenu();
     });
     mobileMenu.addEventListener('click', (event) => {
         const link = event.target.closest('a[href^="#"]');
         if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-        mobileMenu.close();
+        closeMenu();
         const destination = document.getElementById(link.hash.slice(1));
         if (destination) {
             destination.tabIndex = -1;
@@ -33,7 +65,7 @@ if (typeof mobileMenu.showModal === 'function') {
     });
     mobileLayout.addEventListener('change', () => {
         if (!mobileLayout.matches && mobileMenu.open) {
-            mobileMenu.close();
+            closeMenu();
             document.querySelector('.site-header > .brand').focus();
         }
     });
@@ -349,7 +381,7 @@ function advanceTestimonials(_time, elapsed) {
 
 function updateTestimonialPlayback() {
     gsap.ticker.remove(advanceTestimonials);
-    const paused = testimonialViewport.matches(':focus-within');
+    const paused = testimonialViewport.matches(':focus-visible');
     if (testimonialClone && isVisible && !document.hidden && !paused) {
         gsap.ticker.add(advanceTestimonials);
     }
@@ -378,7 +410,7 @@ new IntersectionObserver(([entry]) => {
 
 marqueePreference.addEventListener('change', configureTestimonials);
 document.addEventListener('visibilitychange', updateTestimonialPlayback);
-for (const event of ['focusin', 'focusout']) {
+for (const event of ['focusin', 'focusout', 'pointerdown', 'keydown']) {
     testimonialViewport.addEventListener(event, () => requestAnimationFrame(updateTestimonialPlayback));
 }
 configureTestimonials();

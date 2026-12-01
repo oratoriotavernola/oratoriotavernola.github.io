@@ -23,7 +23,11 @@
 :root {
 	--violet: #5e4dff;
 	--muted: rgb(0 0 0 / 55%);
-	--page-gutter: clamp(24px, 5vw, 64px);
+	--page-gutter: clamp(20px, 5vw, 64px);
+	--section-padding: clamp(56px, 8vw, 112px);
+	--section-gap: clamp(28px, 4vw, 64px);
+	--content-gap: clamp(16px, 2.5vw, 24px);
+	--card-padding: clamp(20px, 3vw, 32px);
 	color: #000;
 	background: #fff;
 	font:
@@ -89,6 +93,19 @@ button {
 	font-style: italic;
 	font-weight: 400;
 	letter-spacing: normal;
+}
+.hand--marked {
+	position: relative;
+	display: inline-block;
+}
+.hand--marked::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 -0.035em;
+	height: 0.13em;
+	background: url("/assets/vectors/marker-underline.svg") center / 100% 100% no-repeat;
+	opacity: 0.45;
+	pointer-events: none;
 }
 .button {
 	display: inline-flex;
@@ -211,11 +228,26 @@ button {
 	max-width: none;
 	max-height: none;
 	margin: 0;
-	padding: max(12px, env(safe-area-inset-top)) var(--page-gutter) max(24px, env(safe-area-inset-bottom));
+	padding: 0;
 	border: 0;
-	background: var(--violet);
+	overflow-x: hidden;
+	background: transparent;
 	color: white;
 	overscroll-behavior: contain;
+}
+
+.mobile-menu__wipe {
+	position: absolute;
+	inset: 0;
+	background: #a293ff;
+	pointer-events: none;
+}
+
+.mobile-menu__panel {
+	position: relative;
+	min-height: 100%;
+	padding: max(12px, env(safe-area-inset-top)) var(--page-gutter) max(24px, env(safe-area-inset-bottom));
+	background: var(--violet);
 }
 
 body:has(.mobile-menu[open]) {
@@ -275,27 +307,17 @@ body:has(.mobile-menu[open]) {
 		transition: text-decoration-color 0.15s ease;
 	}
 
-	.mobile-menu[open] {
-		animation: mobile-menu-open 0.2s ease-out;
-	}
-
-	@keyframes mobile-menu-open {
-		from {
-			opacity: 0;
-			transform: translateY(-6px);
-		}
-	}
 }
 
 .hero__intro {
-	padding: 120px var(--page-gutter) 80px;
+	padding: clamp(56px, 7vw, 104px) var(--page-gutter) clamp(28px, 4vw, 48px);
 	text-align: center;
 }
 .hero__logo {
 	display: block;
 	width: clamp(108px, 18vw, 144px);
 	height: auto;
-	margin: 0 auto 24px;
+	margin: 0 auto var(--content-gap);
 }
 .hero__intro h1 {
 	font-size: 56px;
@@ -303,7 +325,7 @@ body:has(.mobile-menu[open]) {
 	letter-spacing: -0.02em;
 }
 .hero__intro p {
-	margin: 24px 0 32px;
+	margin: var(--content-gap) 0 clamp(24px, 3vw, 32px);
 	color: var(--muted);
 	font-size: 24px;
 	line-height: 35px;
@@ -334,38 +356,37 @@ body:has(.mobile-menu[open]) {
 .ticker__group[hidden] {
 	display: none;
 }
+.hero {
+	--hero-image-height: 410px;
+}
 .hero__art {
-	padding: 32px 0;
+	padding-bottom: clamp(16px, 2.5vw, 28px);
 }
 .illustrations {
 	display: flex;
 	align-items: center;
 	justify-content: space-around;
 	gap: 16px;
-	padding-inline: 6px 10px;
+	padding-inline: 8px;
 }
 .illustrations img {
 	width: max(210px, calc((100cqw - 60px) / 4));
-	height: 410px;
+	height: var(--hero-image-height);
 	object-fit: cover;
 	border-radius: 16px;
-}
-.about {
-	display: grid;
-	gap: 64px;
 }
 .feature-row {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: center;
-	gap: 64px;
-	padding: 128px var(--page-gutter) 32px;
+	gap: var(--section-gap);
+	padding: var(--section-padding) var(--page-gutter);
 }
 .feature-row__copy {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 24px;
+	gap: var(--content-gap);
 }
 .feature-row__copy > .button {
 	align-self: stretch;
@@ -386,31 +407,15 @@ body:has(.mobile-menu[open]) {
 	align-self: stretch;
 	width: 100%;
 }
-.feature-row--education {
-	padding-block: 32px 128px;
-}
 @media (max-width: 900px) {
 	.site-header nav {
 		gap: 28px;
 	}
-	.hero__intro {
-		padding-block: 88px 56px;
-	}
 	.hero__intro h1 {
 		font-size: clamp(40px, 6vw, 56px);
 	}
-	.illustrations img {
-		height: 310px;
-	}
-	.about {
-		gap: 40px;
-	}
-	.feature-row {
-		gap: 32px;
-		padding-block: 80px 24px;
-	}
-	.feature-row--education {
-		padding-block: 24px 80px;
+	.hero {
+		--hero-image-height: 310px;
 	}
 	.feature-row h2 {
 		font-size: 30px;
@@ -418,9 +423,6 @@ body:has(.mobile-menu[open]) {
 	}
 }
 @media (max-width: 680px) {
-	.hero__intro {
-		padding-block: 72px 42px;
-	}
 	.hero__intro h1 {
 		font-size: clamp(32px, 7vw, 42px);
 	}
@@ -428,21 +430,11 @@ body:has(.mobile-menu[open]) {
 		font-size: 19px;
 		line-height: 1.45;
 	}
-	.hero__art {
-		padding-block: 20px;
-	}
-	.illustrations img {
-		height: 278px;
-	}
-	.about {
-		gap: 32px;
+	.hero {
+		--hero-image-height: 278px;
 	}
 	.feature-row {
 		grid-template-columns: minmax(0, 1fr);
-		padding-block: 64px 0;
-	}
-	.feature-row--education {
-		padding-block: 0 64px;
 	}
 	.feature-row__photo {
 		aspect-ratio: 544 / 432;

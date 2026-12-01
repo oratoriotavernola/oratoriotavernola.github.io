@@ -3,16 +3,8 @@
 	background: #f5f5f5;
 }
 
-.activity-gallery,
-.community,
-.projects {
-	--middle-gutter: clamp(20px, 5vw, 64px);
-	--middle-gap: clamp(16px, 2.5vw, 32px);
-	--middle-padding: clamp(64px, 10vw, 128px);
-}
-
 .activity-gallery {
-	padding: var(--middle-padding) var(--middle-gutter);
+	padding: var(--section-padding) var(--page-gutter);
 }
 
 .middle-heading {
@@ -27,7 +19,7 @@
 }
 
 .middle-heading p {
-	margin-top: 24px;
+	margin-top: var(--content-gap);
 	color: rgb(0 0 0 / 55%);
 	font-size: clamp(17px, 2vw, 20px);
 	font-weight: 500;
@@ -37,7 +29,7 @@
 
 .projects__grid {
 	display: grid;
-	gap: var(--middle-gap);
+	gap: var(--content-gap);
 	max-width: 1440px;
 	margin-inline: auto;
 }
@@ -47,7 +39,7 @@
 	--tablet-radius: clamp(20px, 3vw, 36px);
 	position: relative;
 	max-width: 1080px;
-	margin: var(--middle-gutter) auto 0;
+	margin: var(--section-gap) auto 0;
 	padding: var(--tablet-bezel);
 	border: 1px solid #535459;
 	border-radius: var(--tablet-radius);
@@ -224,27 +216,23 @@
 }
 
 .community {
-	padding-block: var(--middle-padding);
+	padding-block: var(--section-padding);
 	overflow: hidden;
 }
 
 .community .middle-heading {
-	padding-inline: var(--middle-gutter);
-}
-
-.community .middle-heading p {
-	margin-top: 16px;
+	padding-inline: var(--page-gutter);
 }
 
 .testimonial-card {
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	gap: 24px;
+	gap: var(--content-gap);
 	min-width: 0;
 	height: 100%;
 	margin: 0;
-	padding: 32px;
+	padding: var(--card-padding);
 	border-radius: 16px;
 	background: white;
 	box-shadow:
@@ -254,9 +242,9 @@
 }
 
 .testimonial-card--featured {
-	width: min(640px, calc(100% - 2 * var(--middle-gutter)));
+	width: min(640px, calc(100% - 2 * var(--page-gutter)));
 	height: auto;
-	margin: 48px auto;
+	margin: var(--section-gap) auto;
 	box-shadow:
 		inset 0 0 0 1px rgb(0 0 0 / 10%),
 		0 6px 12px rgb(0 0 0 / 3%),
@@ -331,11 +319,12 @@
 }
 
 .testimonial-list {
+	--testimonial-gap: clamp(16px, 3vw, 32px);
 	display: flex;
 	flex: none;
-	gap: 32px;
+	gap: var(--testimonial-gap);
 	margin: 0;
-	padding: 0 0 0 32px;
+	padding: 0 0 0 var(--testimonial-gap);
 	list-style: none;
 }
 
@@ -352,8 +341,8 @@
 	isolation: isolate;
 	display: grid;
 	justify-items: center;
-	gap: 48px;
-	padding: clamp(80px, 10vw, 128px) 20px;
+	gap: var(--section-gap);
+	padding: var(--section-padding) var(--page-gutter);
 	background: black;
 	color: white;
 	text-align: center;
@@ -372,7 +361,7 @@
 .membership__heading {
 	display: grid;
 	justify-items: center;
-	gap: 32px;
+	gap: var(--content-gap);
 }
 
 .membership h2 {
@@ -399,7 +388,7 @@
 }
 
 .projects {
-	padding: var(--middle-gutter) var(--middle-gutter) var(--middle-padding);
+	padding: var(--section-padding) var(--page-gutter);
 }
 
 .projects__grid {
@@ -424,7 +413,7 @@
 }
 
 .project-card__copy {
-	padding: 32px;
+	padding: var(--card-padding);
 }
 
 .project-card__copy h3 {
@@ -449,31 +438,18 @@
 		border-radius: 10px;
 	}
 
-	.community .middle-heading p,
-	.middle-heading p {
-		margin-top: 12px;
-	}
-
-	.testimonial-card {
-		padding: 24px;
-	}
-
-	.testimonial-card--featured {
-		margin-block: 32px;
-	}
-
 	.community__scroll {
 		scroll-snap-type: x proximity;
-		scroll-padding-inline: var(--middle-gutter);
+		scroll-padding-inline: var(--page-gutter);
 	}
 
 	.testimonial-list {
-		gap: 16px;
-		padding-inline: var(--middle-gutter);
+		--testimonial-gap: 16px;
+		padding-inline: var(--page-gutter);
 	}
 
 	.testimonial-list li {
-		width: min(320px, calc(100vw - 2 * var(--middle-gutter) - 12px));
+		width: min(320px, calc(100vw - 2 * var(--page-gutter) - 12px));
 		min-height: 240px;
 		scroll-snap-align: start;
 	}
@@ -485,7 +461,6 @@
 
 	.membership {
 		--membership-image: url("https://cdn.imgipsum.com/one/800/800/webp/landscapes/8");
-		gap: 32px;
 	}
 
 	.projects__grid {
@@ -497,10 +472,6 @@
 	.project-card--flower {
 		grid-column: auto;
 		grid-row: auto;
-	}
-
-	.project-card__copy {
-		padding: 24px;
 	}
 
 	.project-card {

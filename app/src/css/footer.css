@@ -2,12 +2,8 @@
 	display: grid;
 	grid-template-columns: minmax(0, 388px) minmax(0, 1fr);
 	align-items: center;
-	gap: 64px;
-	padding: 128px 64px;
-}
-
-.location__copy {
-	padding-block: 32px;
+	gap: var(--section-gap);
+	padding: var(--section-padding) var(--page-gutter);
 }
 
 .location__title {
@@ -23,7 +19,7 @@
 }
 
 .location__address {
-	margin: 24px 0 48px;
+	margin: var(--content-gap) 0 var(--section-gap);
 	color: rgb(0 0 0 / 55%);
 	font-size: 20px;
 	font-weight: 500;
@@ -42,8 +38,9 @@
 }
 
 .site-footer {
-	padding: 0 64px 128px;
-	color: rgb(0 0 0 / 55%);
+	padding-inline: var(--page-gutter);
+	background: var(--violet);
+	color: white;
 	font-size: 16px;
 	line-height: 23px;
 	letter-spacing: -0.005em;
@@ -54,13 +51,12 @@
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	align-items: start;
-	padding-block: 128px;
-	box-shadow: inset 0 2px rgb(0 0 0 / 15%);
+	padding-block: var(--section-padding);
+	box-shadow: inset 0 2px rgb(255 255 255 / 28%);
 }
 
 .site-footer__name {
 	margin-bottom: 8px;
-	color: #000;
 	font-size: 24px;
 	font-weight: 600;
 	line-height: 35px;
@@ -77,12 +73,15 @@
 	text-decoration: underline;
 }
 
+.site-footer a:focus-visible {
+	outline-color: white;
+}
+
 a.site-footer__instagram {
 	display: inline-flex;
 	align-items: center;
 	gap: 12px;
-	margin-top: 32px;
-	color: #000;
+	margin-top: var(--content-gap);
 }
 
 .site-footer__nav {
@@ -93,8 +92,7 @@ a.site-footer__instagram {
 
 a.site-footer__heading {
 	display: inline-block;
-	margin-bottom: 24px;
-	color: #000;
+	margin-bottom: var(--content-gap);
 	font-weight: 600;
 }
 
@@ -121,33 +119,21 @@ a.site-footer__heading {
 @media (max-width: 900px) {
 	.location {
 		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-		padding: 80px 32px;
-		gap: 32px;
 	}
 
 	.location__map {
 		height: 410px;
 	}
 
-	.site-footer {
-		padding: 0 32px 72px;
-	}
-
 	.site-footer__inner {
 		grid-template-columns: minmax(0, 1fr);
-		padding-block: 72px;
-		gap: 52px;
+		gap: var(--section-gap);
 	}
 }
 
 @media (max-width: 680px) {
 	.location {
 		grid-template-columns: minmax(0, 1fr);
-		padding: 64px 24px;
-	}
-
-	.location__copy {
-		padding-block: 0;
 	}
 
 	.location__title {
@@ -156,20 +142,11 @@ a.site-footer__heading {
 
 	.location__address {
 		font-size: 18px;
-		margin-bottom: 32px;
 	}
 
 	.location__map {
 		height: auto;
 		aspect-ratio: 700 / 493;
-	}
-
-	.site-footer {
-		padding: 0 24px 48px;
-	}
-
-	.site-footer__inner {
-		padding-block: 48px;
 	}
 
 	.site-footer__nav {

@@ -88,20 +88,23 @@ const galleryDescriptions = {
 				</svg>
 			</button>
 			<dialog class="mobile-menu" id="mobile-menu" aria-label="Menu di navigazione">
-				<div class="mobile-menu__header">
-					<a class="brand" href="#inizio" aria-label="Oratorio di Tavernola, inizio pagina">
-						<img src="assets/vectors/oratorio-logo.svg" width="64" height="32" alt="" />
-					</a>
-					<button class="mobile-menu__close" type="button" aria-label="Chiudi il menu" autofocus>
-						<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-							<path d="m6 6 12 12M18 6 6 18" />
-						</svg>
-					</button>
+				<div class="mobile-menu__wipe" aria-hidden="true"></div>
+				<div class="mobile-menu__panel">
+					<div class="mobile-menu__header">
+						<a class="brand" href="#inizio" aria-label="Oratorio di Tavernola, inizio pagina">
+							<img src="assets/vectors/oratorio-logo.svg" width="64" height="32" alt="" />
+						</a>
+						<button class="mobile-menu__close" type="button" aria-label="Chiudi il menu" autofocus>
+							<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+								<path d="m6 6 12 12M18 6 6 18" />
+							</svg>
+						</button>
+					</div>
+					<nav class="mobile-menu__links" aria-label="Navigazione principale">
+						{navigation.map(({ href, label }) => <a href={href}>{label}</a>)}
+						<a href="#contatti" class="button">Contattaci</a>
+					</nav>
 				</div>
-				<nav class="mobile-menu__links" aria-label="Navigazione principale">
-					{navigation.map(({ href, label }) => <a href={href}>{label}</a>)}
-					<a href="#contatti" class="button">Contattaci</a>
-				</nav>
 			</dialog>
 		</header>
 		<main id="contenuto">
@@ -167,13 +170,14 @@ const galleryDescriptions = {
 						</div>
 					</div>
 				</div>
+				<HeroTextLoop />
 			</section>
 
 			<section class="about" id="chi-siamo" aria-labelledby="about-title">
 				<div class="feature-row">
 					<div class="feature-row__copy">
 						<h2 id="about-title">
-							L'oratorio al <span class="hand">centro</span> del
+							L'oratorio al <span class="hand hand--marked">centro</span> del
 							progetto
 						</h2>
 						<p lang="en">
@@ -189,28 +193,6 @@ const galleryDescriptions = {
 					</div>
 					<FeatureGallery images={[3, 5, 8]} />
 				</div>
-
-				<HeroTextLoop />
-
-				<div class="feature-row feature-row--education">
-					<FeatureGallery images={[9, 10, 13]} />
-					<div class="feature-row__copy">
-						<h2>
-							Un contesto preparato
-							<br />
-							per <span class="hand">educare</span> i giovani
-						</h2>
-						<p lang="en">
-							When there's one great thing, there's usually
-							another. What's your second thing to showcase?
-						</p>
-						<FeatureAccordion name="educare-giovani" />
-						<a class="button" href="#attivita" lang="en">
-							Another button
-							<span aria-hidden="true">→</span>
-						</a>
-					</div>
-				</div>
 			</section>
 
 			<section
@@ -220,7 +202,7 @@ const galleryDescriptions = {
 			>
 				<header class="middle-heading">
 					<h2 id="attivita-titolo">
-						Tante esperienze <span class="hand">insieme</span>
+						Tante esperienze <span class="hand hand--marked">insieme</span>
 					</h2>
 					<p id="dome-instructions">Trascina per ruotare la galleria. Seleziona una foto per ingrandirla.</p>
 				</header>
@@ -307,7 +289,7 @@ const galleryDescriptions = {
 			>
 				<header class="middle-heading">
 					<h2 id="comunita-titolo">
-						Incontra la <span class="hand">comunità</span>
+						Incontra la <span class="hand hand--marked">comunità</span>
 					</h2>
 					<p lang="en">Here's what people are saying</p>
 				</header>
@@ -550,7 +532,7 @@ const galleryDescriptions = {
 						<span>Sarai sempre</span>
 						<span>il benvenuto</span>
 						<span>
-							in <span class="hand">Oratorio</span>
+							in <span class="hand hand--marked">Oratorio</span>
 						</span>
 					</h2>
 					<address class="location__address">
